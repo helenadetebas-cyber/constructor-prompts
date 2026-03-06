@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Constructor de Prompts</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e0c15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prompts IA">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="description" content="Construí prompts para generar imágenes con IA en Perchance.org">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Nunito:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:      #0e0c15;
+  --s1:      #161320;
+  --s2:      #1e1a2e;
+  --s3:      #272340;
+  --gold:    #d4a855;
+  --gold2:   #f0cc88;
+  --teal:    #4ecdc4;
+  --rose:    #f06292;
+  --violet:  #9c7fe0;
+  --text:    #f2f0fc;
+  --muted:   #8884aa;
+  --border:  #2a2640;
+  --border2: #3e3a60;
+  --p1:      #4ecdc4;
+  --p2:      #f06292;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 0% 0%, #1a0e3a66 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, #0e1a3a44 0%, transparent 55%);
+}
+
+/* ── HEADER ── */
+header {
+  text-align: center;
+  padding: 2rem 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem;
+  font-weight: 600;
+  color: var(--gold2);
+  letter-spacing: 0.05em;
+}
+header p { color: var(--muted); font-size: 1rem; margin-top: 0.4rem; }
+.header-line {
+  width: 60px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 1rem auto 0;
+}
+
+/* ── LAYOUT ── */
+.app { max-width: 1300px; margin: 0 auto; padding: 1.5rem 1.2rem 8rem; }
+
+/* ── SECTION TITLE ── */
+.sec {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 2rem 0 1.2rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.sec-icon { font-size: 1.6rem; }
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: var(--gold2);
+  letter-spacing: 0.04em;
+}
+.sec-sub { font-size: 0.88rem; color: var(--muted); margin-left: auto; font-style: italic; }
+
+/* ── PERSONAS GRID ── */
+.personas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+@media(max-width:700px){ .personas-grid { grid-template-columns: 1fr; } }
+
+/* ── PERSONA CARD ── */
+.pcard {
+  background: var(--s1);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  transition: border-color 0.3s;
+}
+.pcard.p1 { border-color: #1e3a3a; }
+.pcard.p2 { border-color: #3a1e2a; }
+.pcard.p1:focus-within { border-color: var(--p1); }
+.pcard.p2:focus-within { border-color: var(--p2); }
+
+.pcard-header {
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.pcard.p1 .pcard-header { background: linear-gradient(135deg, #0e2a28, #162020); }
+.pcard.p2 .pcard-header { background: linear-gradient(135deg, #2a0e1e, #201018); }
+
+.pcard-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+.pcard.p1 .pcard-avatar { background: #0a2020; border: 2px solid var(--p1); }
+.pcard.p2 .pcard-avatar { background: #200a14; border: 2px solid var(--p2); }
+
+.pcard-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.pcard.p1 .pcard-name { color: var(--p1); }
+.pcard.p2 .pcard-name { color: var(--p2); }
+.pcard-desc { font-size: 0.8rem; color: var(--muted); margin-top: 0.1rem; }
+
+.pdot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.pcard.p1 .pdot { background: var(--p1); }
+.pcard.p2 .pdot { background: var(--p2); }
+.pdot.on { opacity: 1; }
+
+.pcard-body { padding: 1.2rem; display: flex; flex-direction: column; gap: 1rem; }
+
+/* ── SUBSECTION ── */
+.subsec {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.7;
+  margin-bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ── FIELD ── */
+.field { display: flex; flex-direction: column; gap: 0.3rem; }
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.field-label .ico { font-size: 1rem; }
+
+/* ── SELECT ── */
+select.sel, input.inp, textarea.inp {
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  border-radius: 9px;
+  padding: 0.6rem 0.9rem;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: 'Nunito', sans-serif;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  width: 100%;
+  cursor: pointer;
+}
+select.sel { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M0 0l6 7 6-7z' fill='%238884aa'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.9rem center; padding-right: 2.2rem; }
+select.sel:focus, input.inp:focus, textarea.inp:focus { border-color: var(--teal); background: var(--s3); }
+select.sel option { background: #1e1a2e; color: var(--text); font-size: 0.95rem; }
+input.inp::placeholder, textarea.inp::placeholder { color: #3a3860; font-style: italic; }
+textarea.inp { resize: vertical; min-height: 65px; line-height: 1.5; cursor: text; }
+select.sel.neg { border-color: #3a1525; }
+select.sel.neg:focus { border-color: var(--rose); }
+
+/* ── COMBO (select + texto libre) ── */
+.combo { display: flex; flex-direction: column; gap: 0.3rem; }
+.combo-input {
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  border-radius: 9px;
+  padding: 0.5rem 0.85rem;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-family: 'Nunito', sans-serif;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  width: 100%;
+  cursor: text;
+}
+.combo-input:focus { border-color: var(--teal); background: var(--s3); }
+.combo-input::placeholder { color: #4a4870; font-style: italic; font-size: 0.82rem; }
+.combo-hint {
+  font-size: 0.72rem;
+  color: #4a4870;
+  font-style: italic;
+  padding-left: 0.2rem;
+}
+
+.f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+@media(max-width:500px){ .f2 { grid-template-columns: 1fr; } }
+
+/* ── SCENE SECTIONS ── */
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.scene-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  transition: border-color 0.2s;
+}
+.scene-card:focus-within { border-color: var(--border2); }
+
+.scene-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold2);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.scene-card-title .ico { font-size: 1.3rem; }
+
+/* ── RECETAS ── */
+.recetas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.2rem; }
+.receta {
+  background: var(--s3);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Nunito', sans-serif;
+}
+.receta:hover { border-color: var(--gold); color: var(--gold2); }
+
+/* ── PROMPT BOX ── */
+.prompt-wrap {
+  position: sticky;
+  bottom: 0;
+  padding: 1rem 0 0.7rem;
+  background: linear-gradient(to top, var(--bg) 82%, transparent);
+}
+.prompt-box {
+  max-width: 1300px;
+  margin: 0 auto;
+  background: var(--s1);
+  border: 2px solid var(--border2);
+  border-radius: 16px;
+  padding: 1.2rem 1.5rem;
+}
+.ptabs { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
+.ptab {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.3rem 0.9rem;
+  border-radius: 7px;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--s2);
+  color: var(--muted);
+  transition: all 0.15s;
+  font-family: 'Nunito', sans-serif;
+}
+.ptab.ap { border-color: var(--gold); color: var(--gold2); background: #1e1605; }
+.ptab.an { border-color: var(--rose); color: var(--rose); background: #180f14; }
+
+.parea { display: none; }
+.parea.vis { display: block; }
+
+.pout {
+  background: #08070e;
+  border: 1px solid #1e1c30;
+  border-radius: 10px;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: #d0ccee;
+  min-height: 60px;
+  max-height: 160px;
+  overflow-y: auto;
+  word-break: break-word;
+  white-space: pre-wrap;
+  font-family: 'Nunito', sans-serif;
+}
+.pout.neg { color: #f0a0b8; border-color: #2a1520; }
+
+.pactions { display: flex; gap: 0.6rem; margin-top: 0.8rem; flex-wrap: wrap; }
+.btn {
+  padding: 0.55rem 1.3rem;
+  border-radius: 9px;
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-gold { background: linear-gradient(135deg, #8a5a1a, #d4a855); color: #0e0c15; }
+.btn-gold:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn-rose { background: #180f14; color: var(--rose); border: 1px solid #4a1530; }
+.btn-rose:hover { background: #200f18; }
+.btn-ghost { background: var(--s2); color: var(--muted); border: 1px solid var(--border2); }
+.btn-ghost:hover { border-color: var(--rose); color: var(--rose); }
+
+/* ── DIVIDER ── */
+.div { height: 1px; background: linear-gradient(90deg, transparent, var(--border2), transparent); margin: 0.3rem 0; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 2rem; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--teal); color: #081a18;
+  padding: 0.5rem 1.4rem; border-radius: 8px;
+  font-weight: 700; font-size: 0.88rem;
+  transition: transform 0.3s ease; z-index: 9999;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✦ Constructor de Prompts</h1>
+  <p>Dos personas · Cuerpo completo · Orden correcto del prompt</p>
+  <div class="header-line"></div>
+</header>
+
+<div class="app">
+
+<!-- ══════════════════════════════════════════ -->
+<!-- PASO 1+2 · PERSONAS                       -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sec">
+  <span class="sec-icon">👤</span>
+  <span class="sec-title">Paso 1 · Personas — Físico, Acción y Ropa</span>
+  <span class="sec-sub">Mayor peso en el prompt · describí con detalle</span>
+</div>
+
+<div class="personas-grid">
+
+<!-- ─── PERSONA 1 ─── -->
+<div class="pcard p1" id="pc-0">
+  <div class="pcard-header">
+    <div class="pcard-avatar">🧍</div>
+    <div>
+      <div class="pcard-name">Persona 1</div>
+      <div class="pcard-desc">Izquierda de la imagen</div>
+    </div>
+    <span class="pdot" id="pd-0"></span>
+  </div>
+  <div class="pcard-body">
+
+    <div class="subsec">💪 Físico</div>
+
+    <div class="f2">
+      <div class="field">
+        <div class="field-label"><span class="ico">⚧</span> Género</div>
+        <select class="sel" data-p="0" data-f="genero">
+          <option value="">— Elegir —</option>
+          <option>mujer</option>
+          <option>hombre</option>
+          <option>no binario</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span class="ico">🎂</span> Edad</div>
+        <select class="sel" data-p="0" data-f="edad">
+          <option value="">— Elegir —</option>
+          <option>15 años</option><option>18 años</option><option>20 años</option>
+          <option>25 años</option><option>30 años</option><option>35 años</option>
+          <option>40 años</option><option>45 años</option><option>50 años</option>
+          <option>55 años</option><option>60 años</option><option>65 años</option>
+          <option>70 años</option><option>75 años</option><option>80 años</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">🌍</span> Etnia / Origen</div>
+      <select class="sel" data-p="0" data-f="etnia">
+        <option value="">— Elegir —</option>
+        <option>europea</option><option>latina</option><option>afrodescendiente</option>
+        <option>asiática del este</option><option>asiática del sur</option>
+        <option>árabe</option><option>mestiza</option><option>indígena americana</option>
+      </select>
+    </div>
+
+    <div class="f2">
+      <div class="field">
+        <div class="field-label"><span class="ico">🫶</span> Tono de piel</div>
+        <select class="sel" data-p="0" data-f="piel">
+          <option value="">— Elegir —</option>
+          <option>muy clara</option><option>clara</option><option>media</option>
+          <option>oliva</option><option>bronceada</option><option>oscura</option><option>muy oscura</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span class="ico">🏋️</span> Constitución</div>
+        <select class="sel" data-p="0" data-f="cuerpo">
+          <option value="">— Elegir —</option>
+          <option>delgada</option><option>atlética</option><option>curvilínea</option>
+          <option>musculosa</option><option>petite</option><option>alta y estilizada</option>
+          <option>rellenita</option><option>corpulenta</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">😊</span> Rostro</div>
+      <select class="sel" data-p="0" data-f="rostro">
+        <option value="">— Elegir —</option>
+        <option>ovalado</option><option>redondo</option><option>angular</option>
+        <option>mandíbula marcada</option><option>pómulos altos</option>
+        <option>rasgos suaves</option><option>con pecas</option><option>con hoyuelos</option>
+        <option>con arrugas suaves</option><option>con arrugas profundas</option>
+      </select>
+    </div>
+
+    <div class="f2">
+      <div class="field">
+        <div class="field-label"><span class="ico">👁️</span> Ojos — color</div>
+        <select class="sel" data-p="0" data-f="ojos-color">
+          <option value="">— Elegir —</option>
+          <option>azules</option><option>verdes</option><option>marrones</option>
+          <option>color miel</option><option>grises</option><option>negros</option>
+          <option>avellana</option><option>violetas</option><option>heterocromía</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span class="ico">👁️</span> Ojos — forma</div>
+        <select class="sel" data-p="0" data-f="ojos-forma">
+          <option value="">— Elegir —</option>
+          <option>almendrados</option><option>grandes y expresivos</option>
+          <option>rasgados</option><option>redondeados</option>
+          <option>profundos</option><option>con párpados caídos</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="f2">
+      <div class="field">
+        <div class="field-label"><span class="ico">💇</span> Cabello — color</div>
+        <select class="sel" data-p="0" data-f="cab-color">
+          <option value="">— Elegir —</option>
+          <option>negro</option><option>castaño oscuro</option><option>castaño</option>
+          <option>rubio oscuro</option><option>rubio</option><option>rubio platino</option>
+          <option>pelirrojo</option><option>blanco</option><option>gris plateado</option>
+          <option>teñido de colores</option><option>mechas bicolor</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span class="ico">💈</span> Cabello — estilo</div>
+        <select class="sel" data-p="0" data-f="cab-estilo">
+          <option value="">— Elegir —</option>
+          <option>largo y liso</option><option>largo y ondulado</option>
+          <option>largo y rizado</option><option>bob corto</option>
+          <option>pixie corto</option><option>colita alta</option>
+          <option>trenzas</option><option>rodete</option>
+          <option>semi recogido</option><option>rapado</option>
+          <option>corto y prolijo</option><option>corto con gomina</option>
+          <option>rizado afro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">😄</span> Expresión / Emoción</div>
+      <select class="sel" data-p="0" data-f="expresion">
+        <option value="">— Elegir —</option>
+        <option>sonrisa cálida</option><option>riendo</option>
+        <option>seria y segura</option><option>mirada misteriosa</option>
+        <option>mirada soñadora</option><option>alegre</option>
+        <option>melancólica</option><option>confiada</option>
+        <option>expresión neutral</option><option>sorprendida</option>
+      </select>
+    </div>
+
+    <div class="div"></div>
+    <div class="subsec">🕺 Acción y Postura</div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">🧍</span> Postura propia</div>
+      <select class="sel" data-p="0" data-f="postura">
+        <option value="">— Elegir —</option>
+        <option>de pie, de frente mirando a cámara</option>
+        <option>de pie, de lado mirando a cámara</option>
+        <option>posando con confianza</option>
+        <option>bailando</option>
+        <option>caminando hacia cámara</option>
+        <option>sentada con piernas cruzadas</option>
+        <option>recostada</option>
+        <option>apoyada contra la pared</option>
+        <option>saltando</option>
+        <option>corriendo</option>
+        <option>mirando al horizonte</option>
+        <option>brazos cruzados</option>
+        <option>manos en los bolsillos</option>
+      </select>
+    </div>
+
+    <div class="div"></div>
+    <div class="subsec">👗 Ropa y Accesorios</div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">👚</span> Ropa</div>
+      <select class="sel" data-p="0" data-f="ropa">
+        <option value="">— Elegir —</option>
+        <option>vestido largo blanco de lino</option>
+        <option>vestido floral de verano</option>
+        <option>vestido de noche elegante negro</option>
+        <option>vestido corto de fiesta</option>
+        <option>jeans y remera blanca</option>
+        <option>jeans y blusa de hombros descubiertos</option>
+        <option>traje de baño colorido</option>
+        <option>bikini blanca</option>
+        <option>ropa bohemia colorida</option>
+        <option>abrigo largo de invierno</option>
+        <option>traje sastre elegante</option>
+        <option>ropa deportiva</option>
+        <option>camisa de lino sin abotonar</option>
+        <option>camiseta blanca y pantalón beige</option>
+        <option>traje negro formal</option>
+        <option>jeans desgastados y campera de cuero</option>
+        <option>ropa casual de playa</option>
+        <option>uniforme militar</option>
+        <option>ropa medieval / fantasía</option>
+        <option>kimono japonés</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">💍</span> Accesorios</div>
+      <select class="sel" data-p="0" data-f="accesorios">
+        <option value="">— Elegir —</option>
+        <option>collar dorado</option><option>collar de perlas</option>
+        <option>aros largos</option><option>pulseras</option>
+        <option>sombrero de paja</option><option>sombrero de ala ancha</option>
+        <option>lentes de sol</option><option>lentes redondos</option>
+        <option>flores en el cabello</option><option>diadema</option>
+        <option>bufanda</option><option>bolso de mano</option>
+        <option>tatuajes visibles</option><option>reloj elegante</option>
+        <option>pañuelo de bolsillo</option><option>ninguno</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">💄</span> Maquillaje</div>
+      <select class="sel" data-p="0" data-f="maquillaje">
+        <option value="">— Elegir —</option>
+        <option>sin maquillaje</option><option>maquillaje natural y suave</option>
+        <option>labial rojo intenso</option><option>ojos ahumados</option>
+        <option>delineado dramático</option><option>iluminador dorado</option>
+        <option>maquillaje de fantasía</option><option>look editorial</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">✏️</span> Detalle extra de esta persona</div>
+      <input class="inp" data-p="0" data-f="extra" placeholder="ej: cicatriz en la mejilla, tatuaje en el brazo..." />
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── PERSONA 2 ─── -->
+<div class="pcard p2" id="pc-1">
+  <div class="pcard-header">
+    <div class="pcard-avatar">🧍</div>
+    <div>
+      <div class="pcard-name">Persona 2</div>
+      <div class="pcard-desc">Derecha de la imagen</div>
+    </div>
+    <span class="pdot" id="pd-1"></span>
+  </div>
+  <div class="pcard-body">
+
+    <div class="subsec">💪 Físico</div>
+
+    <div class="f2">
+      <div class="field">
+        <div class="field-label"><span class="ico">⚧</span> Género</div>
+        <select class="sel" data-p="1" data-f="genero">
+          <option value="">— Elegir —</option>
+          <option>mujer</option><option>hombre</option><option>no binario</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span class="ico">🎂</span> Edad</div>
+        <select class="sel" data-p="1" data-f="edad">
+          <option value="">— Elegir —</option>
+          <option>15 años</option><option>18 años</option><option>20 años</option>
+          <option>25 años</option><option>30 años</option><option>35 años</option>
+          <option>40 años</option><option>45 años</option><option>50 años</option>
+          <option>55 años</option><option>60 años</option><option>65 años</option>
+          <option>70 años</option><option>75 años</option><option>80 años</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">🌍</span> Etnia / Origen</div>
+      <select class="sel" data-p="1" data-f="etnia">
+        <option value="">— Elegir —</option>
+        <option>europea</option><option>latino</option><option>afrodescendiente</option>
+        <option>asiático del este</option><option>asiático del sur</option>
+        <option>árabe</option><option>mestizo</option><option>indígena americano</option>
+      </select>
+    </div>
+
+    <div class="f2">
+      <div class="field">
+        <div class="field-label"><span class="ico">🫶</span> Tono de piel</div>
+        <select class="sel" data-p="1" data-f="piel">
+          <option value="">— Elegir —</option>
+          <option>muy clara</option><option>clara</option><option>media</option>
+          <option>oliva</option><option>bronceada</option><option>oscura</option><option>muy oscura</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span class="ico">🏋️</span> Constitución</div>
+        <select class="sel" data-p="1" data-f="cuerpo">
+          <option value="">— Elegir —</option>
+          <option>delgado</option><option>atlético</option><option>musculoso</option>
+          <option>corpulento</option><option>alto y estilizado</option>
+          <option>petite</option><option>rellenito</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">😊</span> Rostro</div>
+      <select class="sel" data-p="1" data-f="rostro">
+        <option value="">— Elegir —</option>
+        <option>ovalado</option><option>redondo</option><option>angular</option>
+        <option>mandíbula marcada</option><option>pómulos altos</option>
+        <option>rasgos suaves</option><option>con barba corta</option>
+        <option>con barba larga</option><option>con bigote</option>
+        <option>con pecas</option><option>con arrugas suaves</option>
+        <option>con arrugas profundas</option>
+      </select>
+    </div>
+
+    <div class="f2">
+      <div class="field">
+        <div class="field-label"><span class="ico">👁️</span> Ojos — color</div>
+        <select class="sel" data-p="1" data-f="ojos-color">
+          <option value="">— Elegir —</option>
+          <option>azules</option><option>verdes</option><option>marrones</option>
+          <option>color miel</option><option>grises</option><option>negros</option>
+          <option>avellana</option><option>heterocromía</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span class="ico">👁️</span> Ojos — forma</div>
+        <select class="sel" data-p="1" data-f="ojos-forma">
+          <option value="">— Elegir —</option>
+          <option>almendrados</option><option>grandes y expresivos</option>
+          <option>rasgados</option><option>redondeados</option>
+          <option>profundos e intensos</option><option>con párpados caídos</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="f2">
+      <div class="field">
+        <div class="field-label"><span class="ico">💇</span> Cabello — color</div>
+        <select class="sel" data-p="1" data-f="cab-color">
+          <option value="">— Elegir —</option>
+          <option>negro</option><option>castaño oscuro</option><option>castaño</option>
+          <option>rubio oscuro</option><option>rubio</option><option>rubio platino</option>
+          <option>pelirrojo</option><option>blanco</option><option>gris plateado</option>
+          <option>teñido de colores</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span class="ico">💈</span> Cabello — estilo</div>
+        <select class="sel" data-p="1" data-f="cab-estilo">
+          <option value="">— Elegir —</option>
+          <option>corto y prolijo</option><option>corto con gomina</option>
+          <option>rapado a los lados</option><option>rizado afro</option>
+          <option>largo y liso</option><option>largo y ondulado</option>
+          <option>bob corto</option><option>colita</option>
+          <option>trenzas</option><option>rapado</option>
+          <option>despeinado natural</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">😄</span> Expresión / Emoción</div>
+      <select class="sel" data-p="1" data-f="expresion">
+        <option value="">— Elegir —</option>
+        <option>sonrisa cálida</option><option>riendo</option>
+        <option>serio y seguro</option><option>mirada intensa</option>
+        <option>mirada tranquila</option><option>alegre</option>
+        <option>melancólico</option><option>confiado</option>
+        <option>expresión neutral</option>
+      </select>
+    </div>
+
+    <div class="div"></div>
+    <div class="subsec">🕺 Acción y Postura</div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">🧍</span> Postura propia</div>
+      <select class="sel" data-p="1" data-f="postura">
+        <option value="">— Elegir —</option>
+        <option>de pie, de frente mirando a cámara</option>
+        <option>de pie, de lado mirando a cámara</option>
+        <option>posando con confianza</option>
+        <option>bailando</option>
+        <option>caminando hacia cámara</option>
+        <option>sentado con piernas cruzadas</option>
+        <option>recostado</option>
+        <option>apoyado contra la pared</option>
+        <option>saltando</option>
+        <option>corriendo</option>
+        <option>mirando al horizonte</option>
+        <option>brazos cruzados</option>
+        <option>manos en los bolsillos</option>
+      </select>
+    </div>
+
+    <div class="div"></div>
+    <div class="subsec">👗 Ropa y Accesorios</div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">👚</span> Ropa</div>
+      <select class="sel" data-p="1" data-f="ropa">
+        <option value="">— Elegir —</option>
+        <option>vestido largo blanco de lino</option>
+        <option>vestido floral de verano</option>
+        <option>vestido de noche elegante negro</option>
+        <option>jeans y remera blanca</option>
+        <option>traje de baño colorido</option>
+        <option>ropa bohemia colorida</option>
+        <option>abrigo largo de invierno</option>
+        <option>traje sastre elegante</option>
+        <option>ropa deportiva</option>
+        <option>camisa de lino sin abotonar</option>
+        <option>camiseta blanca y pantalón beige</option>
+        <option>traje negro formal</option>
+        <option>jeans desgastados y campera de cuero</option>
+        <option>ropa casual de playa</option>
+        <option>uniforme militar</option>
+        <option>ropa medieval / fantasía</option>
+        <option>kimono japonés</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">💍</span> Accesorios</div>
+      <select class="sel" data-p="1" data-f="accesorios">
+        <option value="">— Elegir —</option>
+        <option>reloj elegante</option><option>reloj deportivo</option>
+        <option>lentes de sol</option><option>lentes redondos</option>
+        <option>sombrero</option><option>gorra</option>
+        <option>pañuelo de bolsillo</option><option>collar</option>
+        <option>pulseras</option><option>tatuajes visibles</option>
+        <option>bufanda</option><option>mochila</option><option>ninguno</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="ico">✏️</span> Detalle extra de esta persona</div>
+      <input class="inp" data-p="1" data-f="extra" placeholder="ej: barba recortada, cicatriz en la ceja..." />
+    </div>
+
+  </div>
+</div>
+</div><!-- /personas-grid -->
+
+<!-- ══════════════════════════════════════════ -->
+<!-- INTERACCIÓN entre personas                -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sec">
+  <span class="sec-icon">🤝</span>
+  <span class="sec-title">Interacción entre las personas</span>
+  <span class="sec-sub">Cómo se relacionan entre sí</span>
+</div>
+<div class="scene-grid">
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">💞</span> Dinámica / Relación</div>
+    <select class="sel" id="dinamica">
+      <option value="">— Elegir —</option>
+      <option>de pie uno al lado del otro, mirando a cámara</option>
+      <option>abrazándose, mirando a cámara</option>
+      <option>tomados de la mano, de frente</option>
+      <option>bailando juntos</option>
+      <option>mirándose a los ojos</option>
+      <option>riendo juntos</option>
+      <option>posando, separados por un metro</option>
+      <option>ella apoyada en su hombro</option>
+      <option>él detrás con manos en sus hombros</option>
+      <option>espalda con espalda</option>
+      <option>caminando juntos tomados de la mano</option>
+    </select>
+  </div>
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">📐</span> Encuadre y distancia</div>
+    <select class="sel" id="encuadre">
+      <option value="">— Elegir —</option>
+      <option>full body shot, ambos visibles de pies a cabeza</option>
+      <option>full body shot, wide angle, personas pequeñas en el encuadre</option>
+      <option>cowboy shot, de rodillas arriba</option>
+      <option>medium shot, de cintura arriba</option>
+      <option>wide shot, paisaje prominente en el fondo</option>
+      <option>extreme wide shot, figuras pequeñas, fondo dominante</option>
+    </select>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- PASO 3 · ESCENARIO                        -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sec">
+  <span class="sec-icon">🌅</span>
+  <span class="sec-title">Paso 3 · Escenario y Fondo</span>
+  <span class="sec-sub">Dónde ocurre la escena</span>
+</div>
+<div class="scene-grid">
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">📍</span> Lugar principal</div>
+    <select class="sel" id="lugar">
+      <option value="">— Elegir —</option>
+      <option>playa al atardecer, arena dorada, agua turquesa</option>
+      <option>playa tropical con palmeras</option>
+      <option>cubierta de un velero en el mar</option>
+      <option>ciudad de noche con luces de neón</option>
+      <option>calles de París, árboles de otoño</option>
+      <option>campo de flores silvestres</option>
+      <option>bosque mágico con niebla</option>
+      <option>jardín japonés con sakura</option>
+      <option>terraza con vista al mar</option>
+      <option>desierto al amanecer</option>
+      <option>montaña nevada con cielo azul</option>
+      <option>cascada en la selva</option>
+      <option>callejón urbano con grafiti</option>
+      <option>estudio fotográfico, fondo blanco</option>
+      <option>fondo negro infinito</option>
+      <option>mansión elegante, interior lujoso</option>
+      <option>pista de baile con luces</option>
+    </select>
+    <input class="inp" id="lugar-extra" placeholder="✎ O describí el lugar..." />
+  </div>
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">🕰️</span> Época / Ambiente</div>
+    <select class="sel" id="epoca">
+      <option value="">— Elegir —</option>
+      <option>contemporáneo</option>
+      <option>años 50</option><option>años 60</option>
+      <option>años 70</option><option>años 80</option><option>años 90</option>
+      <option>medieval / fantasía</option>
+      <option>victoriano</option>
+      <option>art deco / años 20</option>
+      <option>futuro / ciencia ficción</option>
+      <option>antigua Roma o Grecia</option>
+      <option>feudal japonés</option>
+    </select>
+  </div>
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">🌦️</span> Clima / Tiempo</div>
+    <select class="sel" id="clima">
+      <option value="">— Elegir —</option>
+      <option>día soleado y despejado</option>
+      <option>atardecer con nubes anaranjadas</option>
+      <option>amanecer rosado</option>
+      <option>noche estrellada</option>
+      <option>bajo la lluvia</option>
+      <option>niebla densa</option>
+      <option>nevada suave</option>
+      <option>tormenta eléctrica</option>
+      <option>brisa marina</option>
+    </select>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- PASO 4 · ILUMINACIÓN                      -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sec">
+  <span class="sec-icon">💡</span>
+  <span class="sec-title">Paso 4 · Iluminación</span>
+  <span class="sec-sub">El paso que más cambia el mood · usá las recetas rápidas</span>
+</div>
+<div class="scene-grid">
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">🔦</span> Tipo de luz</div>
+    <select class="sel" id="luz">
+      <option value="">— Elegir —</option>
+      <option>luz dorada del atardecer</option>
+      <option>contraluz dramático</option>
+      <option>luz suave de amanecer</option>
+      <option>luces de neón azul y violeta</option>
+      <option>luz de velas</option>
+      <option>luz plateada de luna llena</option>
+      <option>iluminación de estudio</option>
+      <option>luz de borde / rim light</option>
+      <option>luz difusa con niebla</option>
+      <option>luz de ventana suave</option>
+      <option>reflejos bajo la lluvia</option>
+      <option>luz solar directa y dura</option>
+    </select>
+  </div>
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">🎨</span> Color de la luz</div>
+    <select class="sel" id="luz-color">
+      <option value="">— Elegir —</option>
+      <option>tonos cálidos dorados y naranjas</option>
+      <option>tonos fríos azules y plateados</option>
+      <option>rosados y lavanda</option>
+      <option>verdes y cianes</option>
+      <option>rojos y naranjas intensos</option>
+      <option>blancos y neutros</option>
+      <option>multicolor vibrante</option>
+      <option>ámbar cálido</option>
+      <option>azul y violeta neón</option>
+    </select>
+  </div>
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">🌑</span> Sombras y Contraste</div>
+    <select class="sel" id="sombras">
+      <option value="">— Elegir —</option>
+      <option>sombras suaves</option>
+      <option>alto contraste dramático</option>
+      <option>claroscuro intenso</option>
+      <option>sin sombras, luz plana</option>
+      <option>sombras largas</option>
+      <option>iluminación suave sin contrastes</option>
+      <option>sombras marcadas y definidas</option>
+    </select>
+  </div>
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">✨</span> Efectos de luz</div>
+    <select class="sel" id="luz-efectos">
+      <option value="">— Elegir —</option>
+      <option>fondo desenfocado bokeh</option>
+      <option>destellos de lente</option>
+      <option>rayos de sol tocando los rostros</option>
+      <option>reflejos dorados en el agua</option>
+      <option>resplandor mágico</option>
+      <option>partículas de luz flotantes</option>
+      <option>niebla luminosa</option>
+      <option>reflejos en el suelo mojado</option>
+    </select>
+    <div class="recetas">
+      <span class="receta" data-targets="luz|luz-color|sombras|luz-efectos" data-vals="luz dorada del atardecer|tonos cálidos dorados y naranjas|sombras suaves|rayos de sol tocando los rostros">☀️ Atardecer</span>
+      <span class="receta" data-targets="luz|luz-color|sombras|luz-efectos" data-vals="luces de neón azul y violeta|azul y violeta neón|sombras marcadas y definidas|reflejos en el suelo mojado">🌆 Neón</span>
+      <span class="receta" data-targets="luz|luz-color|sombras|luz-efectos" data-vals="luz plateada de luna llena|tonos fríos azules y plateados|sombras largas|reflejos dorados en el agua">🌙 Luna</span>
+      <span class="receta" data-targets="luz|luz-color|sombras|luz-efectos" data-vals="luz de velas|ámbar cálido|sombras suaves|resplandor mágico">🕯️ Velas</span>
+      <span class="receta" data-targets="luz|luz-color|sombras|luz-efectos" data-vals="contraluz dramático|tonos fríos azules y plateados|alto contraste dramático|destellos de lente">🎭 Contraluz</span>
+      <span class="receta" data-targets="luz|luz-color|sombras|luz-efectos" data-vals="luz suave de amanecer|rosados y lavanda|iluminación suave sin contrastes|niebla luminosa">🌸 Amanecer</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- PASO 5 · ESTILO                           -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sec">
+  <span class="sec-icon">🎨</span>
+  <span class="sec-title">Paso 5 · Estilo Artístico</span>
+  <span class="sec-sub">Cómo interpreta la IA la imagen · usá las recetas rápidas</span>
+</div>
+<div class="scene-grid">
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">📷</span> Técnica artística</div>
+    <select class="sel" id="estilo">
+      <option value="">— Elegir —</option>
+      <option>fotografía profesional</option>
+      <option>fotografía de moda editorial</option>
+      <option>plano cinematográfico</option>
+      <option>fotografía analógica de los años 80</option>
+      <option>efecto VHS, grabación de video casero</option>
+      <option>pintura digital, artstation</option>
+      <option>estilo anime, studio ghibli</option>
+      <option>acuarela ilustrada</option>
+      <option>pintura al óleo, renacimiento</option>
+      <option>hiperrealista, fotorrealista</option>
+      <option>arte conceptual</option>
+      <option>ilustración de libro</option>
+      <option>cómic / novela gráfica</option>
+      <option>fotografía vintage años 70</option>
+      <option>fotografía blanco y negro clásica</option>
+    </select>
+  </div>
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">📸</span> Cámara / Lente</div>
+    <select class="sel" id="camara">
+      <option value="">— Elegir —</option>
+      <option>Canon EOS R5, lente 85mm, shallow depth of field</option>
+      <option>Canon EOS R5, lente 35mm, gran angular</option>
+      <option>Canon EOS R5, lente 24mm, extreme wide angle</option>
+      <option>lente anamórfico 35mm, grain de película</option>
+      <option>lente 50mm, natural y equilibrado</option>
+      <option>Kodachrome film, 35mm analógico</option>
+      <option>VHS camcorder, video analógico</option>
+      <option>Polaroid, bordes difuminados</option>
+      <option>cámara de seguridad, blanco y negro</option>
+    </select>
+  </div>
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">🎭</span> Atmósfera / Mood</div>
+    <select class="sel" id="mood">
+      <option value="">— Elegir —</option>
+      <option>romántico y elegante</option>
+      <option>alegre y vibrante</option>
+      <option>misterioso y oscuro</option>
+      <option>sereno y tranquilo</option>
+      <option>épico y dramático</option>
+      <option>juguetón y divertido</option>
+      <option>sofisticado y lujoso</option>
+      <option>melancólico y nostálgico</option>
+      <option>onírico y surrealista</option>
+      <option>salvaje y natural</option>
+      <option>íntimo y cálido</option>
+    </select>
+    <div class="recetas">
+      <span class="receta" data-targets="estilo|camara|mood" data-vals="fotografía profesional|Canon EOS R5, lente 85mm, shallow depth of field|romántico y elegante">📷 Foto real</span>
+      <span class="receta" data-targets="estilo|camara|mood" data-vals="plano cinematográfico|lente anamórfico 35mm, grain de película|épico y dramático">🎬 Cine</span>
+      <span class="receta" data-targets="estilo|camara|mood" data-vals="fotografía analógica de los años 80|Kodachrome film, 35mm analógico|alegre y vibrante">📼 Años 80</span>
+      <span class="receta" data-targets="estilo|camara|mood" data-vals="efecto VHS, grabación de video casero|VHS camcorder, video analógico|melancólico y nostálgico">📹 VHS</span>
+      <span class="receta" data-targets="estilo|camara|mood" data-vals="pintura digital, artstation|Canon EOS R5, lente 85mm, shallow depth of field|onírico y surrealista">🖌️ Pintura</span>
+      <span class="receta" data-targets="estilo|camara|mood" data-vals="estilo anime, studio ghibli||sereno y tranquilo">✏️ Anime</span>
+      <span class="receta" data-targets="estilo|camara|mood" data-vals="fotografía de moda editorial|Canon EOS R5, lente 85mm, shallow depth of field|sofisticado y lujoso">👗 Moda</span>
+      <span class="receta" data-targets="estilo|camara|mood" data-vals="hiperrealista, fotorrealista|Canon EOS R5, lente 85mm, shallow depth of field|romántico y elegante">🔍 Hiper</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- PASO 6 · CALIDAD                          -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sec">
+  <span class="sec-icon">⭐</span>
+  <span class="sec-title">Paso 6 · Calidad y Acabado</span>
+  <span class="sec-sub">Va al final · menor peso · generalmente no hace falta tocarlo</span>
+</div>
+<div class="scene-grid">
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">🏆</span> Calidad de imagen</div>
+    <select class="sel" id="calidad">
+      <option value="">Usar calidad por defecto (recomendado)</option>
+      <option>muy detallado, resolución 8k, obra maestra, fotografía premiada</option>
+      <option>grano de película visible, colores analógicos, aspecto retro real</option>
+      <option>efecto VHS real, líneas de escaneo, colores corridos</option>
+      <option>pinceladas detalladas, textura de lienzo, arte digital premium</option>
+      <option>ultra detallado, cada poro visible, hiperrealismo extremo</option>
+    </select>
+  </div>
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">🌟</span> Efectos especiales finales</div>
+    <select class="sel" id="efectos">
+      <option value="">— Ninguno —</option>
+      <option>pétalos cayendo</option>
+      <option>destellos de lente</option>
+      <option>partículas flotantes de luz</option>
+      <option>efecto de grano de película</option>
+      <option>resplandor mágico</option>
+      <option>salpicaduras de agua</option>
+      <option>hojas de otoño cayendo</option>
+      <option>nieve cayendo suavemente</option>
+      <option>humo o niebla suave</option>
+    </select>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- PROMPT NEGATIVO                           -->
+<!-- ══════════════════════════════════════════ -->
+<div class="sec">
+  <span class="sec-icon">🚫</span>
+  <span class="sec-title" style="color:var(--rose)">Prompt Negativo · campo separado en Perchance</span>
+  <span class="sec-sub">Solo agregá extras al final · la base ya está incluida</span>
+</div>
+<div class="scene-grid">
+  <div class="scene-card">
+    <div class="scene-card-title"><span class="ico">➕</span> Agregar al negativo</div>
+    <select class="sel neg" id="neg-add">
+      <option value="">— Agregar opción —</option>
+      <option>primer plano, close up, zoomed in</option>
+      <option>faces filling the frame, large figures</option>
+      <option>modern style, digital photography</option>
+      <option>rostro joven, sin arrugas, rejuvenecido</option>
+      <option>tres personas, persona extra</option>
+      <option>cartoon, anime, illustrated</option>
+      <option>text, watermark, logo</option>
+      <option>overexposed, underexposed</option>
+      <option>blurry background</option>
+    </select>
+    <textarea class="inp" id="neg-extra" placeholder="✎ O escribí tus propios negativos separados por coma..."></textarea>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════ -->
+<!-- PROMPT STICKY                             -->
+<!-- ══════════════════════════════════════════ -->
+<div class="prompt-wrap">
+  <div class="prompt-box">
+    <div class="ptabs">
+      <span class="ptab ap" onclick="showTab('pos')">✦ Prompt principal</span>
+      <span class="ptab" onclick="showTab('neg')">🚫 Prompt negativo</span>
+    </div>
+    <div class="parea vis" id="area-pos">
+      <div class="pout" id="pout-pos">← Empezá eligiendo opciones arriba para construir tu prompt</div>
+    </div>
+    <div class="parea" id="area-neg">
+      <div class="pout neg" id="pout-neg"></div>
+    </div>
+    <div class="pactions">
+      <button class="btn btn-gold" onclick="copyMain()">📋 Copiar prompt principal</button>
+      <button class="btn btn-rose" onclick="copyNeg()">📋 Copiar prompt negativo</button>
+      <button class="btn btn-ghost" onclick="clearAll()">✕ Limpiar todo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">¡Copiado!</div>
+
+
+<script>
+// ── STATE ──
+const PS = [{},{}];
+const NEG_ADDS = new Set();
+
+const NEG_BASE = 'borroso, deformado, anatomía incorrecta, extremidades extra, dedos de más, dedos faltantes, manos mal dibujadas, manos mutadas, proporciones incorrectas, figuras duplicadas, texto, marca de agua, logo, baja calidad, pixelado, dibujo animado, piel plástica, figura de cera, rostro joven, piel joven, rejuvenecido';
+
+// ── COMBO: agrega input libre debajo de cada select ──
+function initCombos() {
+  document.querySelectorAll('select.sel').forEach(sel => {
+    // No aplicar al select de negativos (manejo especial)
+    if (sel.id === 'neg-add') return;
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'combo-input';
+    inp.placeholder = '✎ O escribí tu propia opción...';
+
+    const hint = document.createElement('div');
+    hint.className = 'combo-hint';
+    hint.textContent = 'Elegí del menú ↑ o escribí abajo';
+
+    sel.parentNode.insertBefore(hint, sel.nextSibling);
+    sel.parentNode.insertBefore(inp, hint.nextSibling);
+
+    // El input libre tiene prioridad si tiene contenido
+    function getVal() {
+      return inp.value.trim() || sel.value;
+    }
+
+    sel.addEventListener('change', () => {
+      if (sel.value) inp.value = '';
+      fireUpdate(sel, getVal());
+    });
+
+    inp.addEventListener('input', () => {
+      if (inp.value.trim()) sel.selectedIndex = 0;
+      fireUpdate(sel, getVal());
+    });
+  });
+}
+
+function fireUpdate(sel, val) {
+  if (sel.dataset.p !== undefined && sel.dataset.f) {
+    PS[+sel.dataset.p][sel.dataset.f] = val;
+    updateDot(+sel.dataset.p);
+  }
+  updatePrompt();
+}
+
+// ── LISTENERS — campos de escena sin data-p (IDs directos) ──
+function initSceneListeners() {
+  ['dinamica','encuadre','lugar','lugar-extra','epoca','clima',
+   'luz','luz-color','sombras','luz-efectos',
+   'estilo','camara','mood','calidad','efectos'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', updatePrompt);
+    el.addEventListener('input', updatePrompt);
+  });
+}
+
+// ── NEGATIVO — select agrega al set ──
+function initNegListener() {
+  document.getElementById('neg-add').addEventListener('change', function() {
+    if (this.value) {
+      NEG_ADDS.add(this.value);
+      this.value = '';
+      updatePrompt();
+    }
+  });
+  document.getElementById('neg-extra').addEventListener('input', updatePrompt);
+}
+
+// ── RECETAS ──
+function initRecetas() {
+  document.querySelectorAll('.receta').forEach(r => {
+    r.addEventListener('click', () => {
+      const targets = r.dataset.targets.split('|');
+      const vals = r.dataset.vals.split('|');
+      targets.forEach((t, i) => {
+        // Buscar el select del id
+        const sel = document.getElementById(t);
+        if (!sel || vals[i] === undefined) return;
+        // Si vals[i] está en las opciones, seleccionarlo
+        const opt = [...sel.options].find(o => o.value === vals[i]);
+        if (opt) {
+          sel.value = vals[i];
+          // Limpiar el input libre asociado
+          const sibling = sel.parentNode.querySelector('.combo-input');
+          if (sibling) sibling.value = '';
+        } else {
+          // Poner en el input libre
+          sel.selectedIndex = 0;
+          const sibling = sel.parentNode.querySelector('.combo-input');
+          if (sibling) sibling.value = vals[i];
+        }
+        fireUpdate(sel, vals[i]);
+      });
+    });
+  });
+}
+
+// ── DOTS ──
+function updateDot(idx) {
+  const has = Object.values(PS[idx]).some(v => v && v.length > 0);
+  document.getElementById(`pd-${idx}`).classList.toggle('on', has);
+}
+
+// ── GET FIELD (select o combo-input) ──
+function gf(id) {
+  const sel = document.getElementById(id);
+  if (!sel) return '';
+  // Si hay un combo-input asociado con texto, usarlo
+  const inp = sel.parentNode ? sel.parentNode.querySelector('.combo-input') : null;
+  if (inp && inp.value.trim()) return inp.value.trim();
+  return sel.value.trim ? sel.value.trim() : sel.value;
+}
+
+// ── BUILD PERSONA ──
+function buildPerson(idx) {
+  const p = PS[idx];
+  const g = f => p[f] || '';
+  const parts = [];
+
+  if (g('genero')) parts.push(g('genero'));
+  if (g('edad')) parts.push(`de exactamente ${g('edad')}`);
+  if (g('etnia')) parts.push(g('etnia'));
+  if (g('aspecto')) parts.push(g('aspecto'));
+  if (g('piel')) parts.push(`piel ${g('piel')}`);
+  if (g('cuerpo')) parts.push(g('cuerpo'));
+  if (g('rostro')) parts.push(`rostro ${g('rostro')}`);
+  const ojos = [g('ojos-color'), g('ojos-forma')].filter(Boolean).join(', ');
+  if (ojos) parts.push(`ojos ${ojos}`);
+  const cab = [g('cab-color'), g('cab-estilo')].filter(Boolean).join(', ');
+  if (cab) parts.push(`cabello ${cab}`);
+  if (g('expresion')) parts.push(g('expresion'));
+  if (g('extra')) parts.push(g('extra'));
+
+  if (g('postura')) parts.push(g('postura'));
+
+  if (g('ropa')) parts.push(`vistiendo ${g('ropa')}`);
+  if (g('accesorios') && g('accesorios') !== 'ninguno') parts.push(g('accesorios'));
+  if (g('maquillaje')) parts.push(g('maquillaje'));
+
+  return parts.join(', ');
+}
+
+// ── BUILD MAIN ──
+function buildMain() {
+  const s = [];
+
+  const p1 = buildPerson(0);
+  const p2 = buildPerson(1);
+  if (p1 && p2) s.push(`${p1}, y ${p2}`);
+  else if (p1) s.push(p1);
+  else if (p2) s.push(p2);
+
+  const din = gf('dinamica');
+  const enc = gf('encuadre');
+  const inter = [din, enc].filter(Boolean);
+  if (inter.length) s.push(inter.join(', '));
+
+  const lugarExtra = document.getElementById('lugar-extra') ? document.getElementById('lugar-extra').value.trim() : '';
+  const lugar = lugarExtra || gf('lugar');
+  const esc = [lugar, gf('epoca'), gf('clima')].filter(Boolean);
+  if (esc.length) s.push(esc.join(', '));
+
+  const luz = [gf('luz'), gf('luz-color'), gf('sombras'), gf('luz-efectos')].filter(Boolean);
+  if (luz.length) s.push(luz.join(', '));
+
+  const est = [gf('estilo'), gf('camara'), gf('mood')].filter(Boolean);
+  if (est.length) s.push(est.join(', '));
+
+  const cal = gf('calidad') || 'muy detallado, resolución 8k, enfoque nítido, obra maestra, fotografía premiada, colores vibrantes, composición perfecta, respetar exactamente la edad de los personajes';
+  const ef = gf('efectos');
+  s.push([cal, ef].filter(Boolean).join(', '));
+
+  return s.join(', ');
+}
+
+// ── BUILD NEG ──
+function buildNeg() {
+  const adds = [...NEG_ADDS].join(', ');
+  const extra = document.getElementById('neg-extra') ? document.getElementById('neg-extra').value.trim() : '';
+  return [NEG_BASE, adds, extra].filter(Boolean).join(', ');
+}
+
+// ── UPDATE ──
+function updatePrompt() {
+  const m = buildMain();
+  document.getElementById('pout-pos').textContent =
+    m || '← Empezá eligiendo opciones arriba para construir tu prompt';
+  document.getElementById('pout-neg').textContent = buildNeg();
+}
+
+// ── TABS ──
+function showTab(t) {
+  document.getElementById('area-pos').classList.toggle('vis', t==='pos');
+  document.getElementById('area-neg').classList.toggle('vis', t==='neg');
+  document.querySelectorAll('.ptab').forEach((tab, i) => {
+    tab.classList.remove('ap','an');
+    if (i===0 && t==='pos') tab.classList.add('ap');
+    if (i===1 && t==='neg') tab.classList.add('an');
+  });
+}
+
+// ── COPY ──
+function copyMain() {
+  const p = buildMain();
+  if (!p) return;
+  navigator.clipboard.writeText(p).then(() => showToast('¡Prompt principal copiado!'));
+}
+function copyNeg() {
+  navigator.clipboard.writeText(buildNeg()).then(() => showToast('¡Prompt negativo copiado!'));
+}
+
+// ── CLEAR ──
+function clearAll() {
+  document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+  document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+  PS[0] = {}; PS[1] = {};
+  NEG_ADDS.clear();
+  updateDot(0); updateDot(1);
+  updatePrompt();
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ── INIT ──
+initCombos();
+initSceneListeners();
+initNegListener();
+initRecetas();
+updatePrompt();
+</script>
+
+<!-- Registro del Service Worker (PWA) -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => console.log('SW registrado'))
+      .catch(e => console.log('SW error:', e));
+  });
+}
+</script>
+</body>
+</html>
